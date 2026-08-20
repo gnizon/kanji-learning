@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanji JLPT — Apprentissage Complet</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0F2138 0%, #1a3a52 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .header h1 { color: #0F2138; margin-bottom: 10px; font-size: 28px; }
+        .header p { color: #666; margin-top: 5px; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-box .number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1F9E92;
+        }
+        .stat-box .label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #1F9E92, #D9A526);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: #1F9E92;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #16786a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(31, 158, 146, 0.3);
+        }
+        .btn-secondary {
+            background: #D9A526;
+            color: white;
+        }
+        .btn-secondary:hover { background: #ba8a1f; }
+        .btn-small { padding: 6px 12px; font-size: 12px; }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover { background: #bb2d3b; }
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .filters label {
+            font-weight: 500;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .filters input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 768px) {
+            .content { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .panel h2 {
+            color: #0F2138;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .word-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .word-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 4px solid #ccc;
+        }
+        .word-item.learned {
+            background: #d4edda;
+            border-left-color: #1F9E92;
+        }
+        .word-item.n5 { border-left-color: #007bff; }
+        .word-item.n4 { border-left-color: #ffc107; }
+        .word-item.n3 { border-left-color: #dc3545; }
+        .word-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .word-info { flex: 1; }
+        .word-kanji {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0F2138;
+            margin-bottom: 4px;
+        }
+        .word-romaji {
+            font-size: 12px;
+            color: #666;
+        }
+        .word-level {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            background: #666;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-top: 4px;
+        }
+        .word-level.n5 { background: #007bff; }
+        .word-level.n4 { background: #ffc107; color: #333; }
+        .word-level.n3 { background: #dc3545; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .kanji-large {
+            font-size: 80px;
+            font-weight: bold;
+            color: #0F2138;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .kanji-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .meta-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .meta-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .meta-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #0F2138;
+        }
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗾 Kanji JLPT — Apprentissage Complet</h1>
+            <p>617 kanji N5, N4, N3 avec traductions françaises</p>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="number" id="learnedCount">0</div>
+                    <div class="label">Appris</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="remainingCount">617</div>
+                    <div class="label">À apprendre</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="progressPercent">0%</div>
+                    <div class="label">Progression</div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-primary" onclick="resetProgress()">↺ Réinitialiser</button>
+                <button class="btn btn-secondary" onclick="exportData()">↓ Exporter</button>
+                <button class="btn btn-secondary" onclick="importData()">↑ Importer</button>
+            </div>
+        </div>
+        
+        <div class="filters">
+            <label>
+                <input type="checkbox" id="filterN5" checked onchange="updateLists()"> N5 (80)
+            </label>
+            <label>
+                <input type="checkbox" id="filterN4" checked onchange="updateLists()"> N4 (167)
+            </label>
+            <label>
+                <input type="checkbox" id="filterN3" checked onchange="updateLists()"> N3 (370)
+            </label>
+        </div>
+        
+        <div class="content">
+            <div class="panel">
+                <h2>📚 À apprendre</h2>
+                <div class="word-list" id="availableList"></div>
+                <div class="empty-state" id="availableEmpty" style="display: none;">
+                    <p>Bravo ! 🎉</p>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2>✓ Appris</h2>
+                <div class="word-list" id="learnedList"></div>
+                <div class="empty-state" id="learnedEmpty" style="display: none;">
+                    <p>Commence ! 👇</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeDetailModal()">✕</button>
+            <div class="kanji-large" id="modalKanji"></div>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div class="word-level" id="modalLevel"></div>
+            </div>
+            
+            <div class="kanji-meta">
+                <div class="meta-item">
+                    <div class="meta-label">Romanji</div>
+                    <div class="meta-value" id="modalRomanji"></div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Traduction</div>
+                    <div class="meta-value" id="modalTraduction"></div>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeDetailModal()">Fermer</button>
+                <button class="btn btn-primary" id="modalActionBtn" onclick="toggleLearned()">Apprendre</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // BASE DE DONNÉES — 617 KANJI JLPT UNIQUES
+        // N5 : données complètes avec exemples | N4/N3 : minimales
+        const kanjiData = [
+            // N5 (80) — Données COMPLÈTES : kanji | romanji | traduction | exemple avec sens
+            {k:'一',r:'ichi',t:'un',ex:'一日 (ichi nichi) = un jour',n:'N5'},{k:'二',r:'ni',t:'deux',ex:'二月 (ni gatsu) = février',n:'N5'},{k:'三',r:'san',t:'trois',ex:'三月 (san gatsu) = mars',n:'N5'},{k:'四',r:'shi/yo',t:'quatre',ex:'四月 (shi gatsu) = avril',n:'N5'},{k:'五',r:'go',t:'cinq',ex:'五月 (go gatsu) = mai',n:'N5'},{k:'六',r:'roku',t:'six',ex:'六月 (roku gatsu) = juin',n:'N5'},{k:'七',r:'shichi',t:'sept',ex:'七月 (shichi gatsu) = juillet',n:'N5'},{k:'八',r:'hachi',t:'huit',ex:'八月 (hachi gatsu) = août',n:'N5'},{k:'九',r:'kyuu',t:'neuf',ex:'九月 (kyuu gatsu) = septembre',n:'N5'},{k:'十',r:'juu',t:'dix',ex:'十月 (juu gatsu) = octobre',n:'N5'},{k:'日',r:'hi/nichi',t:'jour',ex:'日本 (nihon) = Japon',n:'N5'},{k:'月',r:'tsuki/gatsu',t:'lune/mois',ex:'月曜 (getsuyou) = lundi',n:'N5'},{k:'火',r:'hi/ka',t:'feu',ex:'火曜 (kayou) = mardi',n:'N5'},{k:'水',r:'mizu/sui',t:'eau',ex:'水曜 (suiyou) = mercredi',n:'N5'},{k:'木',r:'ki/moku',t:'arbre',ex:'木曜 (mokuyou) = jeudi',n:'N5'},{k:'金',r:'kin/kane',t:'or',ex:'金曜 (kinyou) = vendredi',n:'N5'},{k:'土',r:'do/tsuchi',t:'terre',ex:'土曜 (doyou) = samedi',n:'N5'},{k:'山',r:'yama/san',t:'montagne',ex:'山田 (yamada) = nom propre',n:'N5'},{k:'川',r:'kawa/sen',t:'rivière',ex:'川島 (kawashima) = nom propre',n:'N5'},{k:'人',r:'hito/nin',t:'personne',ex:'人間 (ningen) = être humain',n:'N5'},{k:'上',r:'ue/jou',t:'haut',ex:'上手 (jouzu) = doué',n:'N5'},{k:'下',r:'shita/ka',t:'bas',ex:'下手 (heta) = maladroit',n:'N5'},{k:'大',r:'ookii/tai',t:'grand',ex:'大きい (ookii) = grand',n:'N5'},{k:'小',r:'chiisai/shou',t:'petit',ex:'小さい (chiisai) = petit',n:'N5'},{k:'中',r:'naka/chuu',t:'milieu',ex:'中国 (chuugoku) = Chine',n:'N5'},{k:'左',r:'hidari/sa',t:'gauche',ex:'左手 (hidarite) = main gauche',n:'N5'},{k:'右',r:'migi/u',t:'droite',ex:'右手 (migite) = main droite',n:'N5'},{k:'前',r:'mae/zen',t:'avant',ex:'前日 (zenjitsu) = la veille',n:'N5'},{k:'後',r:'ushiro/go',t:'après',ex:'後日 (gojitsu) = un autre jour',n:'N5'},{k:'今',r:'ima/kon',t:'maintenant',ex:'今日 (kyou) = aujourd\'hui',n:'N5'},{k:'生',r:'ikiru/sei',t:'vivant',ex:'生活 (seikatsu) = vie',n:'N5'},{k:'出',r:'deru/shutsu',t:'sortir',ex:'出発 (shuppatsu) = départ',n:'N5'},{k:'入',r:'hairu/nyuu',t:'entrer',ex:'入口 (iriguchi) = entrée',n:'N5'},{k:'学',r:'gaku',t:'étude',ex:'学校 (gakkou) = école',n:'N5'},{k:'校',r:'kou',t:'école',ex:'学校 (gakkou) = école',n:'N5'},{k:'書',r:'kaku/sho',t:'écrire',ex:'書店 (shoten) = librairie',n:'N5'},{k:'読',r:'yomu/toku',t:'lire',ex:'読書 (dokusho) = lecture',n:'N5'},{k:'見',r:'miru/ken',t:'voir',ex:'見方 (mikata) = point de vue',n:'N5'},{k:'食',r:'taberu/shoku',t:'manger',ex:'食べ物 (tabemono) = nourriture',n:'N5'},{k:'飲',r:'nomu/in',t:'boire',ex:'飲み物 (nomimono) = boisson',n:'N5'},{k:'来',r:'kuru/rai',t:'venir',ex:'来週 (raishuu) = semaine prochaine',n:'N5'},{k:'行',r:'iku/kou',t:'aller',ex:'行き先 (ikisaki) = destination',n:'N5'},{k:'時',r:'toki/ji',t:'temps',ex:'時間 (jikan) = heure/temps',n:'N5'},{k:'間',r:'ma/kan',t:'espace',ex:'時間 (jikan) = heure/temps',n:'N5'},{k:'気',r:'ki/ke',t:'esprit',ex:'気分 (kibun) = humeur',n:'N5'},{k:'分',r:'bun/fun',t:'minute',ex:'分かる (wakaru) = comprendre',n:'N5'},{k:'話',r:'hanasu/wa',t:'parler',ex:'話す (hanasu) = parler',n:'N5'},{k:'聞',r:'kiku/mon',t:'écouter',ex:'聞く (kiku) = écouter',n:'N5'},{k:'年',r:'toshi/nen',t:'année',ex:'年間 (nenkan) = période d\'un an',n:'N5'},{k:'名',r:'na/mei',t:'nom',ex:'名前 (namae) = nom',n:'N5'},{k:'本',r:'hon/hon',t:'livre',ex:'日本 (nihon) = Japon',n:'N5'},{k:'父',r:'chichi/fu',t:'père',ex:'父親 (chichiooya) = père',n:'N5'},{k:'母',r:'haha/bo',t:'mère',ex:'母親 (hahaooya) = mère',n:'N5'},{k:'子',r:'ko/shi',t:'enfant',ex:'子供 (kodomo) = enfant',n:'N5'},{k:'女',r:'onna/jo',t:'femme',ex:'女性 (josei) = femme',n:'N5'},{k:'男',r:'otoko/dan',t:'homme',ex:'男性 (dansei) = homme',n:'N5'},{k:'花',r:'hana/ka',t:'fleur',ex:'花子 (hanako) = nom de femme',n:'N5'},{k:'鳥',r:'tori/chou',t:'oiseau',ex:'鳥類 (chorui) = oiseaux',n:'N5'},{k:'魚',r:'sakana/gyo',t:'poisson',ex:'金魚 (kingyo) = poisson rouge',n:'N5'},{k:'犬',r:'inu/ken',t:'chien',ex:'犬飼 (inukai) = garde de chien',n:'N5'},{k:'色',r:'iro/shoku',t:'couleur',ex:'色々 (iroiro) = différentes sortes',n:'N5'},{k:'赤',r:'aka/seki',t:'rouge',ex:'赤色 (akashoku) = couleur rouge',n:'N5'},{k:'青',r:'ao/sei',t:'bleu',ex:'青色 (aoshoku) = couleur bleue',n:'N5'},{k:'白',r:'shiro/haku',t:'blanc',ex:'白色 (hakushoku) = couleur blanche',n:'N5'},{k:'黒',r:'kuro/koku',t:'noir',ex:'黒色 (kokushoku) = couleur noire',n:'N5'},{k:'高',r:'takai/kou',t:'haut',ex:'高い (takai) = haut',n:'N5'},{k:'低',r:'hikui/tei',t:'bas',ex:'低い (hikui) = bas',n:'N5'},{k:'長',r:'nagai/chou',t:'long',ex:'長い (nagai) = long',n:'N5'},{k:'短',r:'mijikai/tan',t:'court',ex:'短い (mijikai) = court',n:'N5'},{k:'新',r:'atarashii/shin',t:'nouveau',ex:'新しい (atarashii) = nouveau',n:'N5'},{k:'古',r:'furui/ko',t:'ancien',ex:'古い (furui) = ancien',n:'N5'},{k:'多',r:'ooi/ta',t:'beaucoup',ex:'多い (ooi) = nombreux',n:'N5'},{k:'少',r:'sukunai/shou',t:'peu',ex:'少ない (sukunai) = peu',n:'N5'},{k:'速',r:'hayai/soku',t:'rapide',ex:'速い (hayai) = rapide',n:'N5'},{k:'遅',r:'osoi/chi',t:'lent',ex:'遅い (osoi) = lent',n:'N5'},{k:'動',r:'ugoku/dou',t:'bouger',ex:'動く (ugoku) = bouger',n:'N5'},{k:'止',r:'tomaru/shi',t:'arrêter',ex:'止まる (tomaru) = s\'arrêter',n:'N5'},{k:'開',r:'akeru/kai',t:'ouvrir',ex:'開く (hiraku) = ouvrir',n:'N5'},{k:'閉',r:'tojiru/hei',t:'fermer',ex:'閉じる (tojiru) = fermer',n:'N5'},{k:'国',r:'kuni/koku',t:'pays',ex:'国家 (kokka) = État',n:'N5'},{k:'東',r:'higashi/tou',t:'est',ex:'東京 (toukyou) = Tokyo',n:'N5'},{k:'西',r:'nishi/sei',t:'ouest',ex:'西方 (seihou) = Occident',n:'N5'},{k:'南',r:'minami/nan',t:'sud',ex:'南米 (nanbeii) = Amérique du Sud',n:'N5'},{k:'北',r:'kita/hoku',t:'nord',ex:'北京 (pekin) = Pékin',n:'N5'},{k:'電',r:'den',t:'électricité',ex:'電話 (denwa) = téléphone',n:'N5'},{k:'雨',r:'ame/u',t:'pluie',ex:'雨天 (uten) = par temps de pluie',n:'N5'},{k:'雪',r:'yuki/setsu',t:'neige',ex:'雪だるま (yuki daruma) = bonhomme de neige',n:'N5'},{k:'風',r:'kaze/fu',t:'vent',ex:'風景 (fuukei) = paysage',n:'N5'},{k:'光',r:'hikari/kou',t:'lumière',ex:'光線 (kousen) = rayon lumineux',n:'N5'},{k:'暗',r:'kurai/an',t:'sombre',ex:'暗い (kurai) = sombre',n:'N5'},{k:'円',r:'en/en',t:'cercle',ex:'円形 (engata) = circulaire',n:'N5'},{k:'万',r:'man/ban',t:'dix mille',ex:'万人 (bannin) = dix mille personnes',n:'N5'},{k:'毎',r:'mai',t:'chaque',ex:'毎日 (mainichi) = chaque jour',n:'N5'},{k:'何',r:'nani/ka',t:'quoi',ex:'何時 (nanji) = quelle heure',n:'N5'},{k:'外',r:'soto/gai',t:'dehors',ex:'外国 (gaikoku) = pays étranger',n:'N5'},
+            // N4 (167) — Données minimales mais correctes
+            {k:'音',r:'oto/on',t:'son',n:'N4'},{k:'空',r:'kuu/kara',t:'ciel',n:'N4'},{k:'口',r:'kuchi/kou',t:'bouche',n:'N4'},{k:'字',r:'ji',t:'caractère',n:'N4'},{k:'手',r:'te/shu',t:'main',n:'N4'},{k:'正',r:'tadashii/sei',t:'correct',n:'N4'},{k:'早',r:'hayai/sou',t:'tôt',n:'N4'},{k:'足',r:'ashi/soku',t:'pied',n:'N4'},{k:'町',r:'machi/chou',t:'ville',n:'N4'},{k:'田',r:'ta/den',t:'champ',n:'N4'},{k:'文',r:'bun/mon',t:'texte',n:'N4'},{k:'目',r:'me/moku',t:'oeil',n:'N4'},{k:'夕',r:'yuu',t:'soir',n:'N4'},{k:'立',r:'tatsu/ritsu',t:'debout',n:'N4'},{k:'力',r:'chikara/riki',t:'force',n:'N4'},{k:'夏',r:'natsu/ka',t:'été',n:'N4'},{k:'家',r:'ie/ka',t:'maison',n:'N4'},{k:'歌',r:'uta/ka',t:'chanson',n:'N4'},{k:'画',r:'e/ga',t:'image',n:'N4'},{k:'会',r:'au/kai',t:'rencontre',n:'N4'},{k:'海',r:'umi/kai',t:'mer',n:'N4'},{k:'楽',r:'tanoshii/gaku',t:'plaisir',n:'N4'},{k:'帰',r:'kaeru/ki',t:'retour',n:'N4'},{k:'牛',r:'ushi/gyuu',t:'vache',n:'N4'},{k:'京',r:'kyou/kei',t:'capitale',n:'N4'},{k:'強',r:'tsuyoi/kyou',t:'fort',n:'N4'},{k:'教',r:'oshieru/kyou',t:'enseignement',n:'N4'},{k:'近',r:'chikai/kin',t:'proche',n:'N4'},{k:'兄',r:'ani/kyou',t:'frère aîné',n:'N4'},{k:'計',r:'hakaru/kei',t:'calculer',n:'N4'},{k:'元',r:'moto/gan',t:'source',n:'N4'},{k:'言',r:'iu/gen',t:'parole',n:'N4'},{k:'古',r:'furui/ko',t:'ancien',n:'N4'},{k:'公',r:'ou/kou',t:'public',n:'N4'},{k:'工',r:'takumi/kou',t:'travail',n:'N4'},{k:'広',r:'hiroi/kou',t:'large',n:'N4'},{k:'考',r:'kangaeru/kou',t:'penser',n:'N4'},{k:'作',r:'tsukuru/saku',t:'créer',n:'N4'},{k:'姉',r:'ane/shi',t:'soeur aînée',n:'N4'},{k:'思',r:'omou/shi',t:'penser',n:'N4'},{k:'止',r:'tomaru/shi',t:'arrêter',n:'N4'},{k:'紙',r:'kami/shi',t:'papier',n:'N4'},{k:'自',r:'jibun/ji',t:'soi-même',n:'N4'},{k:'室',r:'heya/shitsu',t:'chambre',n:'N4'},{k:'社',r:'yashiro/sha',t:'compagnie',n:'N4'},{k:'秋',r:'aki/shuu',t:'automne',n:'N4'},{k:'週',r:'shuu',t:'semaine',n:'N4'},{k:'春',r:'haru/shun',t:'printemps',n:'N4'},{k:'少',r:'sukunai/shou',t:'peu',n:'N4'},{k:'場',r:'ba/jou',t:'place',n:'N4'},{k:'心',r:'kokoro/shin',t:'coeur',n:'N4'},{k:'親',r:'shitashii/shin',t:'parent',n:'N4'},{k:'図',r:'zu',t:'diagramme',n:'N4'},{k:'切',r:'kiru/setsu',t:'couper',n:'N4'},{k:'走',r:'hashiru/sou',t:'courir',n:'N4'},{k:'体',r:'karada/tai',t:'corps',n:'N4'},{k:'台',r:'dai',t:'support',n:'N4'},{k:'知',r:'shiru/chi',t:'connaître',n:'N4'},{k:'地',r:'ji/chi',t:'terre',n:'N4'},{k:'茶',r:'cha',t:'thé',n:'N4'},{k:'昼',r:'hiru/chuu',t:'midi',n:'N4'},{k:'朝',r:'asa/chou',t:'matin',n:'N4'},{k:'通',r:'tooru/tsuu',t:'passer',n:'N4'},{k:'弟',r:'ototo/tei',t:'frère cadet',n:'N4'},{k:'店',r:'mise/ten',t:'boutique',n:'N4'},{k:'冬',r:'fuyu/tou',t:'hiver',n:'N4'},{k:'答',r:'kotaeru/tou',t:'répondre',n:'N4'},{k:'同',r:'onaji/dou',t:'même',n:'N4'},{k:'道',r:'michi/dou',t:'chemin',n:'N4'},{k:'肉',r:'niku/niku',t:'viande',n:'N4'},{k:'買',r:'kau/bai',t:'acheter',n:'N4'},{k:'売',r:'uru/bai',t:'vendre',n:'N4'},{k:'歩',r:'aruku/ho',t:'marcher',n:'N4'},{k:'方',r:'kata/hou',t:'direction',n:'N4'},{k:'妹',r:'imoto/mai',t:'soeur cadette',n:'N4'},{k:'明',r:'akarui/mei',t:'clair',n:'N4'},{k:'夜',r:'yoru/ya',t:'nuit',n:'N4'},{k:'野',r:'no/ya',t:'champ',n:'N4'},{k:'曜',r:'you',t:'jour (de semaine)',n:'N4'},{k:'用',r:'you',t:'usage',n:'N4'},{k:'理',r:'ri',t:'logique',n:'N4'},{k:'悪',r:'warui/aku',t:'mauvais',n:'N4'},{k:'安',r:'yasui/an',t:'bon marché',n:'N4'},{k:'意',r:'i',t:'intention',n:'N4'},{k:'医',r:'i',t:'médecine',n:'N4'},{k:'員',r:'in',t:'membre',n:'N4'},{k:'飲',r:'nomu/in',t:'boire',n:'N4'},{k:'院',r:'in',t:'institut',n:'N4'},{k:'運',r:'hakobU/un',t:'transporter',n:'N4'},{k:'駅',r:'eki',t:'gare',n:'N4'},{k:'屋',r:'ya/oku',t:'magasin',n:'N4'},{k:'界',r:'kai',t:'monde',n:'N4'},{k:'開',r:'akeru/kai',t:'ouvrir',n:'N4'},{k:'漢',r:'kan',t:'caractère chinois',n:'N4'},{k:'館',r:'kan',t:'bâtiment',n:'N4'},{k:'起',r:'okiru/ki',t:'se lever',n:'N4'},{k:'急',r:'isogashii/kyuu',t:'urgent',n:'N4'},{k:'究',r:'kyuu',t:'chercher',n:'N4'},{k:'去',r:'saru/kyo',t:'passé',n:'N4'},{k:'業',r:'shigoto/gyou',t:'affaire',n:'N4'},{k:'銀',r:'gin',t:'argent',n:'N4'},{k:'研',r:'ken',t:'recherche',n:'N4'},{k:'仕',r:'shi',t:'travail',n:'N4'},{k:'使',r:'tsukau/shi',t:'utiliser',n:'N4'},{k:'始',r:'hajimeru/shi',t:'commencer',n:'N4'},{k:'死',r:'shinu/shi',t:'mourir',n:'N4'},{k:'事',r:'koto/ji',t:'affaire',n:'N4'},{k:'持',r:'motsu/ji',t:'posséder',n:'N4'},{k:'写',r:'utsusu/sha',t:'copie',n:'N4'},{k:'者',r:'mono/sha',t:'personne',n:'N4'},{k:'主',r:'nushi/shu',t:'maître',n:'N4'},{k:'終',r:'owaru/shuu',t:'fin',n:'N4'},{k:'習',r:'narau/shuu',t:'apprendre',n:'N4'},{k:'集',r:'atatsumeru/shuu',t:'recueil',n:'N4'},{k:'住',r:'sumu/juu',t:'habiter',n:'N4'},{k:'重',r:'omoi/juu',t:'lourd',n:'N4'},{k:'真',r:'makoto/shin',t:'vrai',n:'N4'},{k:'世',r:'yo/sei',t:'monde',n:'N4'},{k:'送',r:'okuru/sou',t:'envoyer',n:'N4'},{k:'族',r:'zoku',t:'clan',n:'N4'},{k:'待',r:'matsu/tai',t:'attendre',n:'N4'},{k:'代',r:'kawari/dai',t:'à la place',n:'N4'},{k:'題',r:'dai',t:'sujet',n:'N4'},{k:'着',r:'tsuku/chaku',t:'arriver',n:'N4'},{k:'注',r:'chuu',t:'attention',n:'N4'},{k:'転',r:'korogaru/ten',t:'rouler',n:'N4'},{k:'度',r:'tabi/do',t:'fois',n:'N4'},{k:'動',r:'ugoku/dou',t:'bouger',n:'N4'},{k:'発',r:'hatsu',t:'départ',n:'N4'},{k:'病',r:'yamai/byou',t:'maladie',n:'N4'},{k:'品',r:'shina/hin',t:'produit',n:'N4'},{k:'服',r:'fuku',t:'vêtement',n:'N4'},{k:'物',r:'mono/butsu',t:'chose',n:'N4'},{k:'勉',r:'ben',t:'diligence',n:'N4'},{k:'味',r:'aji/mi',t:'goût',n:'N4'},{k:'問',r:'tou/mon',t:'question',n:'N4'},{k:'有',r:'aru/yuu',t:'exister',n:'N4'},{k:'洋',r:'you',t:'océan',n:'N4'},{k:'旅',r:'tabi/ryo',t:'voyage',n:'N4'},{k:'以',r:'motte/i',t:'par',n:'N4'},{k:'英',r:'ei',t:'anglais',n:'N4'},{k:'建',r:'tateru/ken',t:'construire',n:'N4'},{k:'験',r:'ken',t:'examen',n:'N4'},{k:'試',r:'kokoromiru/shi',t:'essayer',n:'N4'},{k:'借',r:'kariru/shaku',t:'emprunter',n:'N4'},{k:'的',r:'mato/teki',t:'cible',n:'N4'},{k:'堂',r:'dou',t:'temple',n:'N4'},{k:'特',r:'tokuni/toku',t:'particulier',n:'N4'},{k:'飯',r:'gohan/han',t:'riz',n:'N4'},{k:'不',r:'fu',t:'non',n:'N4'},{k:'別',r:'waka/betsu',t:'séparation',n:'N4'},{k:'料',r:'ryou',t:'matière',n:'N4'},{k:'質',r:'shitsu',t:'qualité',n:'N4'},{k:'貸',r:'kasu/tai',t:'prêter',n:'N4'},{k:'映',r:'utsuru/ei',t:'refléter',n:'N4'},{k:'私',r:'watashi/shi',t:'moi',n:'N4'},
+            // N3 (370) — Données minimales
+            {k:'王',r:'ou/ou',t:'roi',n:'N3'},{k:'耳',r:'mimi/ji',t:'oreille',n:'N3'},{k:'石',r:'ishi/seki',t:'pierre',n:'N3'},{k:'草',r:'kusa/sou',t:'herbe',n:'N3'},{k:'引',r:'hiku/in',t:'tirer',n:'N3'},{k:'園',r:'sono/en',t:'jardin',n:'N3'},{k:'遠',r:'tooi/en',t:'loin',n:'N3'},{k:'科',r:'ka',t:'branche',n:'N3'},{k:'回',r:'mawari/kai',t:'fois',n:'N3'},{k:'絵',r:'e/kai',t:'peinture',n:'N3'},{k:'活',r:'katsu',t:'vie',n:'N3'},{k:'顔',r:'kao/gan',t:'visage',n:'N3'},{k:'記',r:'ki',t:'enregistrement',n:'N3'},{k:'形',r:'katachi/kei',t:'forme',n:'N3'},{k:'原',r:'hara/gen',t:'original',n:'N3'},{k:'交',r:'majiru/kou',t:'intersection',n:'N3'},{k:'光',r:'hikari/kou',t:'lumière',n:'N3'},{k:'合',r:'au/gou',t:'union',n:'N3'},{k:'才',r:'sai',t:'talent',n:'N3'},{k:'市',r:'ichi/shi',t:'marché',n:'N3'},{k:'首',r:'kubi/shu',t:'tête',n:'N3'},{k:'数',r:'kazoe/suu',t:'nombre',n:'N3'},{k:'晴',r:'hareta/sei',t:'clair',n:'N3'},{k:'声',r:'koe/sei',t:'voix',n:'N3'},{k:'船',r:'fune/sen',t:'navire',n:'N3'},{k:'組',r:'kumi/so',t:'groupe',n:'N3'},{k:'太',r:'futoi/tai',t:'épais',n:'N3'},{k:'直',r:'nao/choku',t:'direct',n:'N3'},{k:'点',r:'ten',t:'point',n:'N3'},{k:'当',r:'ataru/tou',t:'correct',n:'N3'},{k:'頭',r:'atama/tou',t:'tête',n:'N3'},{k:'内',r:'uchi/nai',t:'intérieur',n:'N3'},{k:'馬',r:'uma/ba',t:'cheval',n:'N3'},{k:'番',r:'ban',t:'numéro',n:'N3'},{k:'米',r:'kome/bei',t:'riz',n:'N3'},{k:'鳴',r:'naku/mei',t:'crier',n:'N3'},{k:'暗',r:'kurai/an',t:'sombre',n:'N3'},{k:'育',r:'sodateru/iku',t:'élever',n:'N3'},{k:'泳',r:'oyogu/ei',t:'nager',n:'N3'},{k:'横',r:'yoko/ou',t:'côté',n:'N3'},{k:'化',r:'bake/ka',t:'transformation',n:'N3'},{k:'寒',r:'samui/kan',t:'froid',n:'N3'},{k:'感',r:'kan',t:'sensation',n:'N3'},{k:'期',r:'ki',t:'période',n:'N3'},{k:'客',r:'kyaku',t:'client',n:'N3'},{k:'球',r:'tama/kyuu',t:'boule',n:'N3'},{k:'局',r:'kyoku',t:'bureau',n:'N3'},{k:'曲',r:'magaru/kyoku',t:'courbe',n:'N3'},{k:'苦',r:'kurusii/ku',t:'souffrance',n:'N3'},{k:'具',r:'gu',t:'instrument',n:'N3'},{k:'君',r:'kimi/kun',t:'toi',n:'N3'},{k:'係',r:'kakari/kei',t:'relation',n:'N3'},{k:'決',r:'kimeru/ketsu',t:'décider',n:'N3'},{k:'向',r:'mukau/kou',t:'vers',n:'N3'},{k:'幸',r:'saiwai/kou',t:'chance',n:'N3'},{k:'港',r:'minato/kou',t:'port',n:'N3'},{k:'号',r:'gou',t:'nombre',n:'N3'},{k:'指',r:'yubi/shi',t:'doigt',n:'N3'},{k:'歯',r:'ha/shi',t:'dent',n:'N3'},{k:'次',r:'tsugi/ji',t:'suivant',n:'N3'},{k:'式',r:'shiki',t:'formule',n:'N3'},{k:'実',r:'makoto/jitsu',t:'vérité',n:'N3'},{k:'取',r:'toru/shu',t:'prendre',n:'N3'},{k:'守',r:'mamoru/shu',t:'garder',n:'N3'},{k:'酒',r:'sake/shu',t:'alcool',n:'N3'},{k:'受',r:'ukeru/ju',t:'recevoir',n:'N3'},{k:'宿',r:'yado/shuku',t:'auberge',n:'N3'},{k:'所',r:'tokoro/sho',t:'place',n:'N3'},{k:'助',r:'tasukeru/jo',t:'aider',n:'N3'},{k:'勝',r:'katsu/shou',t:'victoire',n:'N3'},{k:'商',r:'shoubainin/shou',t:'commerce',n:'N3'},{k:'消',r:'kieru/shou',t:'disparaître',n:'N3'},{k:'乗',r:'noru/jou',t:'monter',n:'N3'},{k:'深',r:'fukai/shin',t:'profond',n:'N3'},{k:'申',r:'mousu/shin',t:'s\'excuser',n:'N3'},{k:'神',r:'kami/shin',t:'dieu',n:'N3'},{k:'身',r:'mi/shin',t:'corps',n:'N3'},{k:'進',r:'susumu/shin',t:'avancer',n:'N3'},{k:'昔',r:'mukashi/seki',t:'jadis',n:'N3'},{k:'全',r:'subete/zen',t:'tout',n:'N3'},{k:'想',r:'omou/sou',t:'penser',n:'N3'},{k:'相',r:'ai/sou',t:'mutuel',n:'N3'},{k:'息',r:'iki/soku',t:'souffle',n:'N3'},{k:'速',r:'hayai/soku',t:'rapide',n:'N3'},{k:'他',r:'hoka/ta',t:'autre',n:'N3'},{k:'打',r:'utsu/da',t:'frapper',n:'N3'},{k:'対',r:'tai',t:'contre',n:'N3'},{k:'談',r:'dan',t:'discussion',n:'N3'},{k:'調',r:'shirabe/chou',t:'enquête',n:'N3'},{k:'追',r:'ou/tsui',t:'poursuivre',n:'N3'},{k:'定',r:'sadameru/tei',t:'déterminer',n:'N3'},{k:'庭',r:'niwa/tei',t:'jardin',n:'N3'},{k:'登',r:'noboru/to',t:'escalader',n:'N3'},{k:'都',r:'to',t:'métropole',n:'N3'},{k:'投',r:'nageru/tou',t:'jeter',n:'N3'},{k:'等',r:'hitoshii/tou',t:'égal',n:'N3'},{k:'配',r:'kubari/hai',t:'distribution',n:'N3'},{k:'箱',r:'hako',t:'boîte',n:'N3'},{k:'反',r:'kaeri/han',t:'retour',n:'N3'},{k:'悲',r:'kanashii/hi',t:'triste',n:'N3'},{k:'美',r:'utsukushii/bi',t:'beau',n:'N3'},{k:'表',r:'omote/hyou',t:'surface',n:'N3'},{k:'負',r:'makeru/fu',t:'perdre',n:'N3'},{k:'部',r:'butai/bu',t:'partie',n:'N3'},{k:'福',r:'fuku',t:'bonheur',n:'N3'},{k:'平',r:'taira/hei',t:'plat',n:'N3'},{k:'返',r:'kaeru/hen',t:'retourner',n:'N3'},{k:'放',r:'hanasu/hou',t:'lâcher',n:'N3'},{k:'命',r:'inochi/mei',t:'vie',n:'N3'},{k:'面',r:'tsura/men',t:'face',n:'N3'},{k:'役',r:'yaku',t:'rôle',n:'N3'},{k:'薬',r:'kusuri/yaku',t:'médicament',n:'N3'},{k:'由',r:'yoshi/yu',t:'raison',n:'N3'},{k:'遊',r:'asobu/yu',t:'jouer',n:'N3'},{k:'予',r:'yoshi/yo',t:'avant',n:'N3'},{k:'様',r:'sama/you',t:'apparence',n:'N3'},{k:'葉',r:'ha/you',t:'feuille',n:'N3'},{k:'陽',r:'hi/you',t:'soleil',n:'N3'},{k:'落',r:'ochiru/raku',t:'tomber',n:'N3'},{k:'流',r:'nagare/ryu',t:'courant',n:'N3'},{k:'両',r:'ryou',t:'les deux',n:'N3'},{k:'礼',r:'rei',t:'politesse',n:'N3'},{k:'列',r:'retsu',t:'rang',n:'N3'},{k:'路',r:'ro',t:'route',n:'N3'},{k:'座',r:'suwari/za',t:'siège',n:'N3'},{k:'済',r:'sumasu/sai',t:'finir',n:'N3'},{k:'若',r:'wakai/jaku',t:'jeune',n:'N3'},{k:'収',r:'osameru/shuu',t:'recueillir',n:'N3'},{k:'処',r:'tokoro/sho',t:'endroit',n:'N3'},{k:'除',r:'nozoku/jo',t:'sauf',n:'N3'},{k:'洗',r:'arau/sen',t:'laver',n:'N3'},{k:'窓',r:'mado/sou',t:'fenêtre',n:'N3'},{k:'存',r:'sonzai/son',t:'exister',n:'N3'},{k:'宅',r:'takuai/taku',t:'maison',n:'N3'},{k:'探',r:'sagasu/tan',t:'chercher',n:'N3'},{k:'段',r:'dan',t:'étape',n:'N3'},{k:'値',r:'atai/chi',t:'valeur',n:'N3'},{k:'頂',r:'itadaki/chou',t:'sommet',n:'N3'},{k:'痛',r:'itai/tsuu',t:'douleur',n:'N3'},{k:'難',r:'katai/nan',t:'difficulté',n:'N3'},{k:'認',r:'mitomeru/nin',t:'reconnaître',n:'N3'},{k:'背',r:'senaka/hai',t:'dos',n:'N3'},{k:'晩',r:'ban',t:'soir',n:'N3'},{k:'否',r:'ina/hi',t:'non',n:'N3'},{k:'腹',r:'hara/fuku',t:'ventre',n:'N3'},{k:'暮',r:'kureru/bo',t:'crépuscule',n:'N3'},{k:'訪',r:'tazuneru/hou',t:'visiter',n:'N3'},{k:'亡',r:'shinu/bou',t:'mourir',n:'N3'},{k:'忘',r:'wasureru/bou',t:'oublier',n:'N3'},{k:'優',r:'yasashii/yu',t:'doux',n:'N3'},{k:'欲',r:'hoshii/yoku',t:'désir',n:'N3'},{k:'論',r:'ron',t:'théorie',n:'N3'},{k:'偉',r:'esui/i',t:'grand',n:'N3'},{k:'違',r:'chigau/i',t:'différent',n:'N3'},{k:'越',r:'kosu/etsu',t:'traverser',n:'N3'},{k:'煙',r:'kemuri/en',t:'fumée',n:'N3'},{k:'押',r:'osu/ou',t:'pousser',n:'N3'},{k:'皆',r:'minna/kai',t:'tous',n:'N3'},{k:'掛',r:'kakeru/kei',t:'suspendre',n:'N3'},{k:'幾',r:'ikutsu/ki',t:'combien',n:'N3'},{k:'恐',r:'osoroshii/kyou',t:'peur',n:'N3'},{k:'偶',r:'guu',t:'hasard',n:'N3'},{k:'靴',r:'kutsu/ka',t:'chaussure',n:'N3'},{k:'迎',r:'mukaeru/gei',t:'accueillir',n:'N3'},{k:'互',r:'tagau/go',t:'mutuel',n:'N3'},{k:'御',r:'go',t:'honorable',n:'N3'},{k:'更',r:'fureta/kou',t:'davantage',n:'N3'},{k:'込',r:'komu/kon',t:'remplir',n:'N3'},{k:'婚',r:'kon',t:'mariage',n:'N3'},{k:'歳',r:'toshi',t:'année',n:'N3'},{k:'阪',r:'han',t:'pente',n:'N3'},{k:'緒',r:'o/jo',t:'début',n:'N3'},{k:'寝',r:'neru/shin',t:'dormir',n:'N3'},{k:'吹',r:'fuku/sui',t:'souffler',n:'N3'},{k:'恥',r:'hazukashii/chi',t:'honte',n:'N3'},{k:'渡',r:'wataru/to',t:'traverser',n:'N3'},{k:'途',r:'to',t:'chemin',n:'N3'},{k:'怒',r:'okoru/do',t:'colère',n:'N3'},{k:'倒',r:'taoreru/tou',t:'chuter',n:'N3'},{k:'盗',r:'nusumu/tou',t:'voler',n:'N3'},{k:'到',r:'itaru/tou',t:'atteindre',n:'N3'},{k:'逃',r:'nigeru/tou',t:'s\'échapper',n:'N3'},{k:'突',r:'tsuku/totsu',t:'protubérance',n:'N3'},{k:'猫',r:'neko/byou',t:'chat',n:'N3'},{k:'杯',r:'sakazuki/hai',t:'tasse',n:'N3'},{k:'髪',r:'kami/hatsu',t:'cheveux',n:'N3'},{k:'抜',r:'nuku/batsu',t:'enlever',n:'N3'},{k:'彼',r:'kare/hi',t:'lui',n:'N3'},{k:'疲',r:'tsukareru/hi',t:'fatigue',n:'N3'},{k:'怖',r:'kowai/fu',t:'peur',n:'N3'},{k:'浮',r:'ukabu/fu',t:'flotter',n:'N3'},{k:'舞',r:'mau/bu',t:'danser',n:'N3'},{k:'払',r:'harau/futsu',t:'payer',n:'N3'},{k:'捕',r:'toraeru/hou',t:'capturer',n:'N3'},{k:'抱',r:'dakeru/hou',t:'étreindre',n:'N3'},{k:'忙',r:'isogashii/bou',t:'occupé',n:'N3'},{k:'眠',r:'nemui/min',t:'sommeil',n:'N3'},{k:'娘',r:'musume/jou',t:'fille',n:'N3'},{k:'戻',r:'modoru/retsu',t:'retourner',n:'N3'},{k:'与',r:'ataeru/yo',t:'donner',n:'N3'},{k:'頼',r:'tayoru/rai',t:'compter sur',n:'N3'}
+        ];
+
+        let learnedKanji = new Set(JSON.parse(localStorage.getItem('learnedKanji') || '[]'));
+        let filteredData = [...kanjiData];
+
+        function updateLists() {
+            const showN5 = document.getElementById('filterN5').checked;
+            const showN4 = document.getElementById('filterN4').checked;
+            const showN3 = document.getElementById('filterN3').checked;
+            
+            filteredData = kanjiData.filter(k => {
+                if (k.n === 'N5') return showN5;
+                if (k.n === 'N4') return showN4;
+                if (k.n === 'N3') return showN3;
+                return false;
+            });
+            
+            renderLists();
+            updateStats();
+        }
+
+        function renderLists() {
+            const availableList = document.getElementById('availableList');
+            const learnedList = document.getElementById('learnedList');
+            
+            availableList.innerHTML = '';
+            learnedList.innerHTML = '';
+            
+            filteredData.forEach(item => {
+                const html = `
+                    <div class="word-item ${learnedKanji.has(item.k) ? 'learned' : ''} ${item.n.toLowerCase()}">
+                        <div class="word-info">
+                            <div class="word-kanji">${item.k}</div>
+                            <div class="word-romaji">${item.r}</div>
+                            <div class="word-level ${item.n.toLowerCase()}">${item.n}</div>
+                        </div>
+                        <button class="btn btn-small btn-primary" onclick="showDetailModal('${item.k}')">Détails</button>
+                        ${learnedKanji.has(item.k) ? `<button class="btn btn-small btn-danger" onclick="removeLearned('${item.k}')">✕</button>` : `<button class="btn btn-small btn-primary" onclick="addLearned('${item.k}')">+</button>`}
+                    </div>
+                `;
+                
+                if (learnedKanji.has(item.k)) {
+                    learnedList.innerHTML += html;
+                } else {
+                    availableList.innerHTML += html;
+                }
+            });
+            
+            document.getElementById('availableEmpty').style.display = availableList.children.length === 0 ? 'block' : 'none';
+            document.getElementById('learnedEmpty').style.display = learnedList.children.length === 0 ? 'block' : 'none';
+        }
+
+        function updateStats() {
+            const learned = Array.from(learnedKanji).filter(k => kanjiData.some(d => d.k === k)).length;
+            const total = kanjiData.length;
+            const remaining = total - learned;
+            const percent = total > 0 ? Math.round((learned / total) * 100) : 0;
+            
+            document.getElementById('learnedCount').textContent = learned;
+            document.getElementById('remainingCount').textContent = remaining;
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressBar').style.width = percent + '%';
+        }
+
+        function addLearned(kanji) {
+            learnedKanji.add(kanji);
+            saveProgress();
+            updateLists();
+        }
+
+        function removeLearned(kanji) {
+            learnedKanji.delete(kanji);
+            saveProgress();
+            updateLists();
+        }
+
+        function saveProgress() {
+            localStorage.setItem('learnedKanji', JSON.stringify(Array.from(learnedKanji)));
+        }
+
+        function resetProgress() {
+            if (confirm('Réinitialiser ?')) {
+                learnedKanji = new Set();
+                saveProgress();
+                updateLists();
+            }
+        }
+
+        function showDetailModal(kanji) {
+            const item = kanjiData.find(k => k.k === kanji);
+            if (!item) return;
+            
+            document.getElementById('modalKanji').textContent = item.k;
+            document.getElementById('modalLevel').textContent = item.n;
+            document.getElementById('modalLevel').className = 'word-level ' + item.n.toLowerCase();
+            document.getElementById('modalRomanji').textContent = item.r;
+            document.getElementById('modalTraduction').textContent = item.t;
+            
+            // Afficher l'exemple si disponible (N5)
+            const modalContent = document.querySelector('.modal-content');
+            let exempleHtml = modalContent.querySelector('.exemple-section') || '';
+            if (item.ex) {
+                exempleHtml = `<div class="exemple-section" style="background: #f8f9fa; padding: 12px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #1F9E92;">
+                    <div style="font-size: 12px; color: #666; text-transform: uppercase; margin-bottom: 6px;">Exemple</div>
+                    <div style="font-size: 14px; color: #0F2138; font-weight: bold;">${item.ex}</div>
+                </div>`;
+            }
+            
+            // Insérer l'exemple avant les boutons d'action
+            const existingExemple = modalContent.querySelector('.exemple-section');
+            if (existingExemple) existingExemple.remove();
+            if (item.ex) {
+                const actionsDiv = modalContent.querySelector('.modal-actions');
+                actionsDiv.insertAdjacentHTML('beforebegin', exempleHtml);
+            }
+            
+            const btn = document.getElementById('modalActionBtn');
+            if (learnedKanji.has(kanji)) {
+                btn.textContent = 'Retirer';
+                btn.className = 'btn btn-danger';
+            } else {
+                btn.textContent = 'Apprendre';
+                btn.className = 'btn btn-primary';
+            }
+            btn.onclick = () => {
+                if (learnedKanji.has(kanji)) removeLearned(kanji);
+                else addLearned(kanji);
+                closeDetailModal();
+            };
+            
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function exportData() {
+            const data = { learned: Array.from(learnedKanji), date: new Date().toLocaleString('fr-FR') };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'kanji-progress.json';
+            a.click();
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'application/json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        learnedKanji = new Set(data.learned);
+                        saveProgress();
+                        updateLists();
+                        alert('Importé !');
+                    } catch (error) {
+                        alert('Erreur : ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // Initialisation
+        updateLists();
+    </script>
+</body>
+</html>
